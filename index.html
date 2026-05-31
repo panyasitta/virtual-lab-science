@@ -2,50 +2,63 @@
 <html lang="th">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Virtual Lab: การเปลี่ยนสถานะของน้ำ</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
+        /* รีเซ็ตขอบและตั้งค่าขนาดตาม Device */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f0fdf4;
             color: #1e293b;
-            padding: 15px;
+            padding: 4vw;
             display: flex;
             flex-direction: column;
             align-items: center;
-            margin: 0;
+            min-height: 100vh;
         }
+        /* ตัวกล่องจะขยายกว้างได้ตามหน้าจอ แต่ไม่เกิน 800px บนคอมพิวเตอร์ */
         .container {
             background: white;
-            padding: 20px;
-            border-radius: 12px;
-            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            padding: 5vw;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
             width: 100%;
-            max-width: 500px;
-            box-sizing: border-box;
+            max-width: 700px;
             text-align: center;
         }
-        h2 { font-size: 20px; color: #0f172a; margin-top: 0;}
+        h2 { 
+            font-size: calc(18px + 0.5vw); 
+            color: #0f172a; 
+            margin-bottom: 4vw;
+        }
         
-        /* ส่วนแสดงภาพจำลองการทดลอง (Beaker Graphics) */
+        /* ส่วนแสดงภาพจำลองการทดลอง (Beaker Graphics) - ปรับขนาดหยุ่นตามจอ */
         .beaker-zone {
             display: flex;
             justify-content: center;
             align-items: center;
             background: #e2e8f0;
-            height: 140px;
-            border-radius: 8px;
-            margin-bottom: 10px;
+            height: 35vw;
+            max-height: 220px;
+            border-radius: 12px;
+            margin-bottom: 3vw;
             position: relative;
             overflow: hidden;
         }
         .beaker {
-            width: 100px;
-            height: 110px;
-            border: 4px solid #64748b;
+            width: 25vw;
+            max-width: 140px;
+            height: 28vw;
+            max-height: 160px;
+            border: 5px solid #64748b;
             border-top: none;
-            border-radius: 0 0 10px 10px;
+            border-radius: 0 0 12px 12px;
             position: relative;
             background: rgba(255,255,255,0.6);
             display: flex;
@@ -57,7 +70,7 @@
             height: 70%;
             background-color: #93c5fd;
             border: 2px solid #3b82f6;
-            border-radius: 5px;
+            border-radius: 6px;
             margin-bottom: 5px;
             transition: all 0.3s;
         }
@@ -71,43 +84,60 @@
         }
         .steam-cloud {
             position: absolute;
-            top: 10px;
-            font-size: 24px;
+            top: 2vw;
+            font-size: calc(18px + 1.5vw);
             opacity: 0;
             animation: boil 1s infinite alternate;
             display: none;
         }
         @keyframes boil {
             0% { transform: translateY(0); opacity: 0.3; }
-            100% { transform: translateY(-10px); opacity: 0.8; }
+            100% { transform: translateY(-12px); opacity: 0.8; }
         }
 
+        /* หน้าจอดิจิทัลแสดงค่า ตัวเลขจะใหญ่ขึ้นอัตโนมัติบนจอใหญ่ */
         .lab-screen {
             background: #1e293b;
             color: white;
-            padding: 12px;
-            border-radius: 8px;
-            margin: 10px 0;
+            padding: 3.5vw;
+            border-radius: 10px;
+            margin: 3vw 0;
         }
-        .temp { font-size: 36px; color: #f87171; margin: 5px 0; font-weight: bold; }
-        .phase { color: #60a5fa; font-size: 16px; }
-        .timer { font-size: 14px; color: #a7f3d0; }
+        .temp { 
+            font-size: calc(28px + 1.5vw); 
+            color: #f87171; 
+            margin: 1vw 0; 
+            font-weight: bold; 
+        }
+        .phase { 
+            color: #60a5fa; 
+            font-size: calc(13px + 0.3vw); 
+        }
+        .timer { 
+            font-size: calc(11px + 0.3vw); 
+            color: #a7f3d0; 
+            margin-top: 1vw;
+        }
         
         .speed-controls {
             display: flex;
             justify-content: center;
-            gap: 5px;
-            margin: 10px 0;
+            gap: 1.5vw;
+            margin: 3vw 0;
+            flex-wrap: wrap; /* รองรับกรณีจอมือถือแคบมาก ปุ่มจะปัดลงมา */
         }
         .speed-btn {
             background-color: #e2e8f0;
             color: #475569;
             border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
+            padding: 2vw 4vw;
+            max-padding: 8px 16px;
+            border-radius: 8px;
             font-weight: bold;
-            font-size: 13px;
+            font-size: calc(11px + 0.2vw);
             cursor: pointer;
+            flex: 1;
+            min-width: 55px;
         }
         .speed-btn.active {
             background-color: #3b82f6;
@@ -116,17 +146,17 @@
 
         .control-buttons {
             display: flex;
-            gap: 10px;
+            gap: 2.5vw;
             width: 100%;
-            margin-bottom: 10px;
+            margin-bottom: 2.5vw;
         }
         .main-btn {
             color: white;
             border: none;
-            padding: 12px;
-            font-size: 15px;
+            padding: 3.5vw;
+            font-size: calc(13px + 0.3vw);
             font-weight: bold;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
             flex: 1;
         }
@@ -138,13 +168,332 @@
             background-color: #10b981;
             color: white;
             border: none;
-            padding: 12px;
-            font-size: 15px;
+            padding: 3.5vw;
+            font-size: calc(13px + 0.3vw);
             font-weight: bold;
-            border-radius: 8px;
+            border-radius: 10px;
             cursor: pointer;
             width: 100%;
-            margin-bottom: 10px;
+            margin-bottom: 2.5vw;
+        }
+
+        .reset-btn {
+            background-color: #64748b;
+            color: white;
+            border: none;
+            padding: 3vw;
+            font-size: calc(13px + 0.2vw);
+            border-radius: 10px;
+            cursor: pointer;
+            width: 100%;
+        }
+        /* ปรับขนาดกล่องกราฟให้ยืดหยุ่น */
+        .chart-container {
+            width: 100%;
+            height: 45vw;
+            max-height: 250px;
+            margin-top: 4vw;
+        }
+        
+        /* สไตล์ตารางที่บันทึกค่า */
+        .table-container {
+            width: 100%;
+            margin-top: 4vw;
+            max-height: 45vw;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: calc(11px + 0.2vw);
+            text-align: center;
+        }
+        th {
+            background-color: #1e293b;
+            color: white;
+            padding: 2.5vw;
+            max-padding: 10px;
+            position: sticky;
+            top: 0;
+        }
+        td {
+            padding: 2.5vw;
+            max-padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+        tr:nth-child(even) { background-color: #f8fafc; }
+
+        .info {
+            text-align: left;
+            font-size: calc(11px + 0.2vw);
+            background: #f1f5f9;
+            padding: 3.5vw;
+            border-radius: 10px;
+            margin-top: 4vw;
+            line-height: 1.5;
+        }
+
+        .footer {
+            margin-top: 6vw;
+            font-size: calc(10px + 0.2vw);
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 3vw;
+            font-weight: 500;
+        }
+
+        /* ปรับสไตล์เพิ่มเติมสำหรับหน้าจอคอมพิวเตอร์/แท็บเล็ตแนวนอน (Desktop Optimization) */
+        @media (min-width: 600px) {
+            body { padding: 20px; }
+            .container { padding: 30px; }
+            .beaker-zone { margin-bottom: 15px; }
+            .lab-screen { padding: 15px; margin: 15px 0; }
+            .speed-controls { gap: 8px; margin: 15px 0; }
+            .speed-btn { padding: 8px 12px; }
+            .control-buttons { gap: 10px; margin-bottom: 10px; }
+            .main-btn, .record-btn { padding: 12px; }
+            .reset-btn { padding: 10px; }
+            .chart-container { margin-top: 20px; }
+            .table-container { margin-top: 20px; }
+            th, td { padding: 10px; }
+            .info { padding: 15px; margin-top: 20px; }
+            .footer { margin-top: 30px; padding-top: 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2>Virtual Lab: การเปลี่ยนสถานะของน้ำ</h2>
+        
+        <div class="beaker-zone">
+            <div id="steam" class="steam-cloud">💨 💨 💨</div>
+            <div class="beaker">
+                <div id="water" class="water-fluid"></div>
+                <div id="ice" class="ice-block"></div>
+            </div>
+        </div>
+
+        <div class="lab-screen">
+            <div id="tempDisplay" class="temp">-20.0°C</div>
+            <div id="phaseDisplay" class="phase">สถานะ: น้ำแข็ง</div>
+            <div id="timerDisplay" class="timer">เวลา: 0.0 วินาที</div>
+        </div>
+
+        <div class="speed-controls">
+            <button class="speed-btn" data-speed="0.5">0.5x</button>
+            <button class="speed-btn active" data-speed="1">1x</button>
+            <button class="speed-btn" data-speed="2">2x</button>
+            <button class="speed-btn" data-speed="5">5x</button>
+            <button class="speed-btn" data-speed="10">10x</button>
+        </div>
+
+        <div class="control-buttons">
+            <button id="playBtn" class="main-btn play-btn">🔥 เปิดเตา</button>
+            <button id="pauseBtn" class="main-btn pause-btn" disabled>⏸️ หยุดชั่วคราว</button>
+        </div>
+        
+        <button id="recordBtn" class="record-btn">📥 บันทึกค่าปัจจุบันลงตาราง</button>
+        <button id="resetBtn" class="reset-btn">🔄 เริ่มการทดลองใหม่</button>
+
+        <div class="chart-container">
+            <canvas id="tempChart"></canvas>
+        </div>
+
+        <div class="table-container">
+            <table id="dataTable">
+                <thead>
+                    <tr>
+                        <th>เวลา (วินาที)</th>
+                        <th>อุณหภูมิ (°C)</th>
+                        <th>สถานะของสสาร</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    </tbody>
+            </table>
+        </div>
+
+        <div class="info">
+            <b>บันทึกผลการทดลอง:</b><br>
+            <span id="explanationText">กดเปิดเตาแล้วสังเกตลักษณะทางกายภาพในบีกเกอร์ คอยกดปุ่มสีเขียวเพื่อบันทึกข้อมูลลงตารางในจังหวะสำคัญ</span>
+        </div>
+
+        <div class="footer">
+            ผู้พัฒนา: นายปัญญสิษฐ พรมขำ
+        </div>
+    </div>
+
+    <script>
+        const tempDisplay = document.getElementById('tempDisplay');
+        const phaseDisplay = document.getElementById('phaseDisplay');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const playBtn = document.getElementById('playBtn');
+        const pauseBtn = document.getElementById('pauseBtn');
+        const recordBtn = document.getElementById('recordBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const explanationText = document.getElementById('explanationText');
+        const speedBtns = document.querySelectorAll('.speed-btn');
+        const dataTableBody = document.getElementById('dataTable').getElementsByTagName('tbody')[0];
+        
+        const iceGraphic = document.getElementById('ice');
+        const waterGraphic = document.getElementById('water');
+        const steamGraphic = document.getElementById('steam');
+
+        let isHeating = false;
+        let time = 0; 
+        let timerInterval;
+        let timeMultiplier = 1; 
+        let lastGraphUpdate = -1; 
+        let currentTemp = -20; 
+        let currentPhaseString = "น้ำแข็ง";
+
+        const power = 20; 
+        const Q1_max = 42;    
+        const Q2_max = 334;   
+        const Q3_max = 420;   
+        const Q4_max = 2260;  
+
+        const ctx = document.getElementById('tempChart').getContext('2d');
+        const tempChart = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: [0],
+                datasets: [{
+                    label: 'อุณหภูมิ (°C)',
+                    data: [-20],
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    borderWidth: 2,
+                    pointRadius: 0,
+                    fill: true,
+                    tension: 0.1
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: false,
+                scales: {
+                    x: { title: { display: true, text: 'เวลา (วินาที)' } },
+                    y: { min: -30, max: 130 }
+                }
+            }
+        });
+
+        playBtn.addEventListener('click', startExperiment);
+        pauseBtn.addEventListener('click', pauseExperiment);
+        recordBtn.addEventListener('click', recordCurrentData);
+        resetBtn.addEventListener('click', resetLab);
+
+        speedBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                speedBtns.forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                timeMultiplier = parseFloat(this.getAttribute('data-speed'));
+            });
+        });
+
+        function startExperiment() {
+            if (!isHeating) {
+                isHeating = true;
+                playBtn.disabled = true;
+                pauseBtn.disabled = false;
+                playBtn.innerText = "🔥 กำลังต้ม...";
+                timerInterval = setInterval(updateExperiment, 50); 
+            }
+        }
+
+        function pauseExperiment() {
+            if (isHeating) {
+                isHeating = false;
+                playBtn.disabled = false;
+                pauseBtn.disabled = true;
+                playBtn.innerText = "▶️ ทำการทดลองต่อ";
+                clearInterval(timerInterval);
+            }
+        }
+
+        function recordCurrentData() {
+            let row = dataTableBody.insertRow();
+            let cell1 = row.insertCell(0);
+            let cell2 = row.insertCell(1);
+            let cell3 = row.insertCell(2);
+
+            cell1.innerText = time.toFixed(1);
+            cell2.innerText = currentTemp.toFixed(1) + " °C";
+            cell3.innerText = currentPhaseString;
+            
+            const tableContainer = document.querySelector('.table-container');
+            tableContainer.scrollTop = tableContainer.scrollHeight;
+        }
+
+        function resetLab() {
+            isHeating = false;
+            clearInterval(timerInterval);
+            time = 0;
+            lastGraphUpdate = -1;
+            currentTemp = -20;
+            currentPhaseString = "น้ำแข็ง";
+            
+            playBtn.disabled = false;
+            pauseBtn.disabled = true;
+            playBtn.innerText = "🔥 เปิดเตา";
+            
+            tempChart.data.labels = [0];
+            tempChart.data.datasets[0].data = [-20];
+            tempChart.update();
+            
+            dataTableBody.innerHTML = "";
+            
+            iceGraphic.style.display = "block";
+            iceGraphic.style.width = "80%";
+            iceGraphic.style.height = "70%";
+            waterGraphic.style.height = "0%";
+            steamGraphic.style.display = "none";
+
+            updateUI(0);
+        }
+
+        function updateExperiment() {
+            let dt = 0.05 * timeMultiplier;
+            time += dt; 
+            let q = power * time; 
+            updateUI(q);
+            
+            if (Math.floor(time) > lastGraphUpdate) {
+                lastGraphUpdate = Math.floor(time);
+                tempChart.data.labels.push(lastGraphUpdate);
+                tempChart.data.datasets[0].data.push(currentTemp);
+                tempChart.update();
+            }
+
+            if (q > Q1_max + Q2_max + Q3_max + Q4_max + 100) {
+                isHeating = false;
+                clearInterval(timerInterval);
+                playBtn.disabled = true;
+                pauseBtn.disabled = true;
+                playBtn.innerText = "การทดลองสิ้นสุด";
+                steamGraphic.style.display = "none";
+            }
+        }
+
+        function updateUI(q) {
+            timerDisplay.innerText = "เวลา: " + time.toFixed(1) + " วินาที";
+
+            if (q <= Q1_max) {
+                currentTemp = -20 + (q / 2.1);
+                currentPhaseString = "น้ำแข็ง";
+                phaseDisplay.innerText = "สถานะ: " + currentPhaseString;
+                explanationText.innerText = "น้ำแข็งดูดความร้อนเพื่อเพิ่มอุณหภูมิ สังเกตว่าโครงสร้างทางกายภาพยังเป็นก้อนน้ำแข็งอยู่";
+                
+                iceGraphic.style.display = "block";
+                waterGraphic.style.height = "0%";
+            } 
+            else if (q <= Q1_max + Q2_max
         }
 
         .reset-btn {
