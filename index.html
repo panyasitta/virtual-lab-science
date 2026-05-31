@@ -6,7 +6,7 @@
     <title>Virtual Lab: การเปลี่ยนสถานะของน้ำ</title>
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
-        /* รีเซ็ตขอบและตั้งค่าขนาดตาม Device */
+        /* รีเซ็ตและกำหนดค่าเริ่มต้น */
         * {
             box-sizing: border-box;
             margin: 0;
@@ -16,46 +16,58 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f0fdf4;
             color: #1e293b;
-            padding: 4vw;
+            padding: 15px;
             display: flex;
             flex-direction: column;
             align-items: center;
             min-height: 100vh;
         }
-        /* ตัวกล่องจะขยายกว้างได้ตามหน้าจอ แต่ไม่เกิน 800px บนคอมพิวเตอร์ */
+        
+        /* กล่องเนื้อหาหลัก */
         .container {
             background: white;
-            padding: 5vw;
+            padding: 20px;
             border-radius: 16px;
             box-shadow: 0 10px 25px rgba(0,0,0,0.08);
             width: 100%;
-            max-width: 700px;
+            max-width: 500px; /* ขนาดสูงสุดสำหรับมือถือ */
             text-align: center;
+            transition: all 0.3s ease;
         }
         h2 { 
-            font-size: calc(18px + 0.5vw); 
+            font-size: 22px; 
             color: #0f172a; 
-            margin-bottom: 4vw;
+            margin-bottom: 20px;
+        }
+
+        /* เลย์เอาต์แบบ Grid (จะทำงานเต็มที่บนจอใหญ่) */
+        .grid-layout {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .left-col, .right-col {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
         }
         
-        /* ส่วนแสดงภาพจำลองการทดลอง (Beaker Graphics) - ปรับขนาดหยุ่นตามจอ */
+        /* ส่วนแสดงภาพจำลองการทดลอง */
         .beaker-zone {
             display: flex;
             justify-content: center;
             align-items: center;
             background: #e2e8f0;
-            height: 35vw;
-            max-height: 220px;
+            height: 220px;
             border-radius: 12px;
-            margin-bottom: 3vw;
             position: relative;
             overflow: hidden;
+            width: 100%;
         }
         .beaker {
-            width: 25vw;
-            max-width: 140px;
-            height: 28vw;
-            max-height: 160px;
+            width: 120px;
+            height: 150px;
             border: 5px solid #64748b;
             border-top: none;
             border-radius: 0 0 12px 12px;
@@ -84,8 +96,8 @@
         }
         .steam-cloud {
             position: absolute;
-            top: 2vw;
-            font-size: calc(18px + 1.5vw);
+            top: 20px;
+            font-size: 30px;
             opacity: 0;
             animation: boil 1s infinite alternate;
             display: none;
@@ -95,66 +107,52 @@
             100% { transform: translateY(-12px); opacity: 0.8; }
         }
 
-        /* หน้าจอดิจิทัลแสดงค่า ตัวเลขจะใหญ่ขึ้นอัตโนมัติบนจอใหญ่ */
+        /* หน้าจอดิจิทัลแสดงค่า */
         .lab-screen {
             background: #1e293b;
             color: white;
-            padding: 3.5vw;
+            padding: 20px;
             border-radius: 10px;
-            margin: 3vw 0;
         }
-        .temp { 
-            font-size: calc(28px + 1.5vw); 
-            color: #f87171; 
-            margin: 1vw 0; 
-            font-weight: bold; 
-        }
-        .phase { 
-            color: #60a5fa; 
-            font-size: calc(13px + 0.3vw); 
-        }
-        .timer { 
-            font-size: calc(11px + 0.3vw); 
-            color: #a7f3d0; 
-            margin-top: 1vw;
-        }
+        .temp { font-size: 38px; color: #f87171; margin: 5px 0; font-weight: bold; }
+        .phase { color: #60a5fa; font-size: 16px; }
+        .timer { font-size: 14px; color: #a7f3d0; margin-top: 5px;}
         
+        /* ปุ่มควบคุมความเร็ว */
         .speed-controls {
             display: flex;
             justify-content: center;
-            gap: 1.5vw;
-            margin: 3vw 0;
-            flex-wrap: wrap; /* รองรับกรณีจอมือถือแคบมาก ปุ่มจะปัดลงมา */
+            gap: 8px;
+            flex-wrap: wrap;
         }
         .speed-btn {
             background-color: #e2e8f0;
             color: #475569;
             border: none;
-            padding: 2vw 4vw;
-            max-padding: 8px 16px;
+            padding: 8px 12px;
             border-radius: 8px;
             font-weight: bold;
-            font-size: calc(11px + 0.2vw);
+            font-size: 13px;
             cursor: pointer;
             flex: 1;
-            min-width: 55px;
+            min-width: 45px;
         }
         .speed-btn.active {
             background-color: #3b82f6;
             color: white;
         }
 
+        /* ปุ่มเปิดเตา / หยุด */
         .control-buttons {
             display: flex;
-            gap: 2.5vw;
+            gap: 10px;
             width: 100%;
-            margin-bottom: 2.5vw;
         }
         .main-btn {
             color: white;
             border: none;
-            padding: 3.5vw;
-            font-size: calc(13px + 0.3vw);
+            padding: 14px;
+            font-size: 15px;
             font-weight: bold;
             border-radius: 10px;
             cursor: pointer;
@@ -164,43 +162,29 @@
         .pause-btn { background-color: #f59e0b; }
         .main-btn:disabled { background-color: #cbd5e1; color: #94a3b8; }
 
-        .record-btn {
-            background-color: #10b981;
+        /* ปุ่มบันทึกและรีเซ็ต */
+        .record-btn, .reset-btn {
             color: white;
             border: none;
-            padding: 3.5vw;
-            font-size: calc(13px + 0.3vw);
+            padding: 14px;
+            font-size: 15px;
             font-weight: bold;
             border-radius: 10px;
             cursor: pointer;
             width: 100%;
-            margin-bottom: 2.5vw;
         }
+        .record-btn { background-color: #10b981; }
+        .reset-btn { background-color: #64748b; font-size: 14px; font-weight: normal; }
 
-        .reset-btn {
-            background-color: #64748b;
-            color: white;
-            border: none;
-            padding: 3vw;
-            font-size: calc(13px + 0.2vw);
-            border-radius: 10px;
-            cursor: pointer;
-            width: 100%;
-        }
-        /* ปรับขนาดกล่องกราฟให้ยืดหยุ่น */
+        /* กราฟและตาราง */
         .chart-container {
             width: 100%;
-            height: 45vw;
-            max-height: 250px;
-            margin-top: 4vw;
+            height: 220px;
+            background: white;
         }
-        
-        /* สไตล์ตารางที่บันทึกค่า */
         .table-container {
             width: 100%;
-            margin-top: 4vw;
-            max-height: 45vw;
-            max-height: 200px;
+            height: 180px;
             overflow-y: auto;
             border: 1px solid #cbd5e1;
             border-radius: 8px;
@@ -208,59 +192,82 @@
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: calc(11px + 0.2vw);
+            font-size: 13px;
             text-align: center;
         }
         th {
             background-color: #1e293b;
             color: white;
-            padding: 2.5vw;
-            max-padding: 10px;
+            padding: 10px;
             position: sticky;
             top: 0;
+            z-index: 1;
         }
         td {
-            padding: 2.5vw;
-            max-padding: 10px;
+            padding: 10px;
             border-bottom: 1px solid #e2e8f0;
         }
         tr:nth-child(even) { background-color: #f8fafc; }
 
+        /* คำอธิบายและ Footer */
         .info {
             text-align: left;
-            font-size: calc(11px + 0.2vw);
+            font-size: 13px;
             background: #f1f5f9;
-            padding: 3.5vw;
+            padding: 15px;
             border-radius: 10px;
-            margin-top: 4vw;
             line-height: 1.5;
         }
-
         .footer {
-            margin-top: 6vw;
-            font-size: calc(10px + 0.2vw);
+            margin-top: 25px;
+            font-size: 12px;
             color: #64748b;
             border-top: 1px solid #e2e8f0;
-            padding-top: 3vw;
+            padding-top: 15px;
             font-weight: 500;
         }
 
-        /* ปรับสไตล์เพิ่มเติมสำหรับหน้าจอคอมพิวเตอร์/แท็บเล็ตแนวนอน (Desktop Optimization) */
-        @media (min-width: 600px) {
-            body { padding: 20px; }
-            .container { padding: 30px; }
-            .beaker-zone { margin-bottom: 15px; }
-            .lab-screen { padding: 15px; margin: 15px 0; }
-            .speed-controls { gap: 8px; margin: 15px 0; }
-            .speed-btn { padding: 8px 12px; }
-            .control-buttons { gap: 10px; margin-bottom: 10px; }
-            .main-btn, .record-btn { padding: 12px; }
-            .reset-btn { padding: 10px; }
-            .chart-container { margin-top: 20px; }
-            .table-container { margin-top: 20px; }
-            th, td { padding: 10px; }
-            .info { padding: 15px; margin-top: 20px; }
-            .footer { margin-top: 30px; padding-top: 15px; }
+        /* -----------------------------------------
+           สไตล์สำหรับหน้าจอคอมพิวเตอร์และแท็บเล็ตแนวนอน 
+           (เปลี่ยนจาก 1 คอลัมน์ เป็น 2 คอลัมน์)
+           ----------------------------------------- */
+        @media (min-width: 850px) {
+            body {
+                padding: 30px 15px;
+            }
+            .container {
+                max-width: 950px; /* ขยายกล่องให้กว้างขึ้นสำหรับใส่ 2 คอลัมน์ */
+                padding: 30px;
+            }
+            h2 {
+                font-size: 26px;
+                margin-bottom: 30px;
+            }
+            .grid-layout {
+                flex-direction: row; /* เรียงซ้ายขวา */
+                align-items: stretch;
+                gap: 30px;
+            }
+            .left-col {
+                flex: 1;
+                min-width: 0;
+            }
+            .right-col {
+                flex: 1.2; /* ให้ฝั่งกราฟกว้างกว่าเล็กน้อย */
+                min-width: 0;
+                justify-content: flex-start;
+            }
+            .chart-container {
+                height: 250px;
+            }
+            .table-container {
+                flex-grow: 1; /* ให้ตารางยืดความสูงเต็มพื้นที่ที่เหลือ */
+                height: auto;
+                min-height: 180px;
+            }
+            .beaker-zone {
+                height: 240px; /* ปรับบีกเกอร์บนจอคอมให้สูงขึ้นนิดหน่อย */
+            }
         }
     </style>
 </head>
@@ -269,57 +276,65 @@
     <div class="container">
         <h2>Virtual Lab: การเปลี่ยนสถานะของน้ำ</h2>
         
-        <div class="beaker-zone">
-            <div id="steam" class="steam-cloud">💨 💨 💨</div>
-            <div class="beaker">
-                <div id="water" class="water-fluid"></div>
-                <div id="ice" class="ice-block"></div>
+        <div class="grid-layout">
+            
+            <div class="left-col">
+                <div class="beaker-zone">
+                    <div id="steam" class="steam-cloud">💨 💨 💨</div>
+                    <div class="beaker">
+                        <div id="water" class="water-fluid"></div>
+                        <div id="ice" class="ice-block"></div>
+                    </div>
+                </div>
+
+                <div class="lab-screen">
+                    <div id="tempDisplay" class="temp">-20.0°C</div>
+                    <div id="phaseDisplay" class="phase">สถานะ: น้ำแข็ง</div>
+                    <div id="timerDisplay" class="timer">เวลา: 0.0 วินาที</div>
+                </div>
+
+                <div class="speed-controls">
+                    <button class="speed-btn" data-speed="0.5">0.5x</button>
+                    <button class="speed-btn active" data-speed="1">1x</button>
+                    <button class="speed-btn" data-speed="2">2x</button>
+                    <button class="speed-btn" data-speed="5">5x</button>
+                    <button class="speed-btn" data-speed="10">10x</button>
+                </div>
+
+                <div class="control-buttons">
+                    <button id="playBtn" class="main-btn play-btn">🔥 เปิดเตา</button>
+                    <button id="pauseBtn" class="main-btn pause-btn" disabled>⏸️ หยุดชั่วคราว</button>
+                </div>
+                
+                <button id="recordBtn" class="record-btn">📥 บันทึกค่าปัจจุบันลงตาราง</button>
+                <button id="resetBtn" class="reset-btn">🔄 เริ่มการทดลองใหม่</button>
             </div>
-        </div>
 
-        <div class="lab-screen">
-            <div id="tempDisplay" class="temp">-20.0°C</div>
-            <div id="phaseDisplay" class="phase">สถานะ: น้ำแข็ง</div>
-            <div id="timerDisplay" class="timer">เวลา: 0.0 วินาที</div>
-        </div>
+            <div class="right-col">
+                <div class="chart-container">
+                    <canvas id="tempChart"></canvas>
+                </div>
 
-        <div class="speed-controls">
-            <button class="speed-btn" data-speed="0.5">0.5x</button>
-            <button class="speed-btn active" data-speed="1">1x</button>
-            <button class="speed-btn" data-speed="2">2x</button>
-            <button class="speed-btn" data-speed="5">5x</button>
-            <button class="speed-btn" data-speed="10">10x</button>
-        </div>
+                <div class="table-container">
+                    <table id="dataTable">
+                        <thead>
+                            <tr>
+                                <th>เวลา (วินาที)</th>
+                                <th>อุณหภูมิ (°C)</th>
+                                <th>สถานะของสสาร</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
 
-        <div class="control-buttons">
-            <button id="playBtn" class="main-btn play-btn">🔥 เปิดเตา</button>
-            <button id="pauseBtn" class="main-btn pause-btn" disabled>⏸️ หยุดชั่วคราว</button>
-        </div>
-        
-        <button id="recordBtn" class="record-btn">📥 บันทึกค่าปัจจุบันลงตาราง</button>
-        <button id="resetBtn" class="reset-btn">🔄 เริ่มการทดลองใหม่</button>
+                <div class="info">
+                    <b>บันทึกผลการทดลอง:</b><br>
+                    <span id="explanationText">กดเปิดเตาแล้วสังเกตลักษณะทางกายภาพในบีกเกอร์ คอยกดปุ่มสีเขียวเพื่อบันทึกข้อมูลลงตารางในจังหวะสำคัญ</span>
+                </div>
+            </div>
 
-        <div class="chart-container">
-            <canvas id="tempChart"></canvas>
-        </div>
-
-        <div class="table-container">
-            <table id="dataTable">
-                <thead>
-                    <tr>
-                        <th>เวลา (วินาที)</th>
-                        <th>อุณหภูมิ (°C)</th>
-                        <th>สถานะของสสาร</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    </tbody>
-            </table>
-        </div>
-
-        <div class="info">
-            <b>บันทึกผลการทดลอง:</b><br>
-            <span id="explanationText">กดเปิดเตาแล้วสังเกตลักษณะทางกายภาพในบีกเกอร์ คอยกดปุ่มสีเขียวเพื่อบันทึกข้อมูลลงตารางในจังหวะสำคัญ</span>
         </div>
 
         <div class="footer">
@@ -328,6 +343,7 @@
     </div>
 
     <script>
+        // โค้ด JavaScript เหมือนเดิมทั้งหมด ไม่มีการเปลี่ยนแปลง
         const tempDisplay = document.getElementById('tempDisplay');
         const phaseDisplay = document.getElementById('phaseDisplay');
         const timerDisplay = document.getElementById('timerDisplay');
